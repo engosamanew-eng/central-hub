@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Osama Abdelnasser | Motion Designer & Video Editor</title>
+<meta name="description" content="Osama Abdelnasser, Motion Designer and Video Editor. Cinematic motion graphics, titles, brand films and edits.">
+<meta name="theme-color" content="#07070a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Inter:wght@300;400;500;600&family=Cairo:wght@300;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070a;
+  --bg-2:#0d0d12;
+  --ink:#f3efe7;
+  --muted:#8d8a84;
+  --line:rgba(243,239,231,.12);
+  --gold:#d8b779;
+  --gold-2:#f3dca6;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --arab:"Cairo",system-ui,sans-serif;
+  --sx:50%; --sy:30%;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-weight:300;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{ /* ambient spotlight */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(600px circle at var(--sx) var(--sy), rgba(216,183,121,.13), transparent 60%),
+             radial-gradient(900px circle at 100% 100%, rgba(80,60,160,.08), transparent 60%);
+  will-change:background;
+}
+body::after{ /* film grain */
+  content:"";position:fixed;inset:-50%;pointer-events:none;z-index:1;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.2s steps(6) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}
+  60%{transform:translate(-4%,3%)}80%{transform:translate(3%,-2%)}100%{transform:translate(0,0)}
+}
+main,header,footer{position:relative;z-index:2}
+img,video{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+.wrap{width:min(1200px,90vw);margin-inline:auto}
+.eyebrow{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+.h2{font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,6vw,5rem);line-height:1;letter-spacing:-.01em}
+.h2 em{font-style:italic;color:var(--gold-2)}
+.reveal{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1s var(--ease),transform 1s var(--ease),filter 1s var(--ease)}
+.reveal.in{opacity:1;transform:none;filter:none}
+
+/* ---------- Cursor ---------- */
+.cursor,.cursor-dot{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;display:none;will-change:transform}
+.cursor{width:44px;height:44px;margin:-22px 0 0 -22px;border:1px solid rgba(216,183,121,.7);transition:width .4s var(--ease),height .4s var(--ease),margin .4s var(--ease),background .4s,border-color .4s}
+.cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--gold)}
+.cursor.hover{width:76px;height:76px;margin:-38px 0 0 -38px;background:rgba(216,183,121,.12);border-color:var(--gold)}
+@media (hover:hover) and (pointer:fine){
+  .cursor,.cursor-dot{display:block}
+  html,a,button,.card,[data-magnetic]{cursor:none}
+}
+
+/* ---------- Nav ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:22px 0;transition:background .5s,padding .5s,backdrop-filter .5s}
+.nav.scrolled{background:rgba(7,7,10,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:14px 0;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:1.4rem;letter-spacing:.04em}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:clamp(14px,3vw,36px);align-items:center}
+.nav-links a{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);transition:color .3s}
+.nav-links a:hover{color:var(--ink)}
+.lang{font-family:var(--arab);font-size:.8rem;border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:var(--muted)}
+@media (max-width:760px){.nav-links a:not(.keep){display:none}}
+
+/* ---------- Buttons ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;padding:18px 34px;border-radius:99px;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;overflow:hidden;isolation:isolate;transition:color .5s var(--ease),border-color .5s;border:1px solid var(--gold);will-change:transform}
+.btn::before{content:"";position:absolute;inset:0;background:var(--gold);transform:translateY(101%);transition:transform .6s var(--ease);z-index:-1;border-radius:inherit}
+.btn:hover{color:#07070a}
+.btn:hover::before{transform:none}
+.btn.solid{background:var(--gold);color:#07070a}
+.btn.solid::before{background:var(--gold-2)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost::before{background:var(--ink)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn-row{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+
+/* ---------- Hero ---------- */
+.hero{min-height:100svh;display:grid;place-items:center;position:relative;padding:120px 0 80px;overflow:hidden}
+.hero-kinetic{font-family:var(--serif);font-weight:300;font-size:clamp(3.4rem,14vw,12.5rem);line-height:.9;letter-spacing:-.03em;text-transform:uppercase;user-select:none}
+.hero-kinetic .line{display:block;overflow:hidden;padding-bottom:.06em}
+.hero-kinetic .ch{display:inline-block;transform:translateY(110%) rotate(6deg);opacity:0;filter:blur(10px);transition:transform 1.1s var(--ease),opacity 1s,filter 1s,font-variation-settings .6s;will-change:transform}
+.hero-kinetic.ready .ch{transform:none;opacity:1;filter:none}
+.hero-kinetic .ch:hover{color:var(--gold-2);font-style:italic}
+.hero-kinetic .l2{font-style:italic;color:var(--gold-2);padding-left:12vw}
+.hero-ar{font-family:var(--arab);font-weight:700;font-size:clamp(2rem,6vw,4.5rem);direction:rtl;color:var(--ink);margin-top:28px;opacity:0;transform:translateY(20px);transition:all 1.2s var(--ease) .9s}
+.hero.ready .hero-ar{opacity:1;transform:none}
+.hero-meta{position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:space-between;gap:20px;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.scroll-cue{display:inline-flex;align-items:center;gap:12px}
+.scroll-cue i{width:1px;height:46px;background:linear-gradient(var(--gold),transparent);animation:cue 2s var(--ease) infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media (max-width:760px){.hero-kinetic .l2{padding-left:0}.hero-meta span:not(:first-child){display:none}}
+
+/* ---------- Showreel ---------- */
+.reel{position:relative;padding:160px 0;min-height:140vh}
+.reel-sticky{position:sticky;top:0;height:100svh;display:grid;place-items:center;overflow:hidden}
+.reel-frame{position:relative;width:min(1400px,100vw);aspect-ratio:16/9;background:linear-gradient(135deg,#1a1712,#050506 60%,#16131d);border-radius:4px;overflow:hidden;clip-path:inset(18% 22% 18% 22% round 6px);transition:clip-path .12s linear}
+.reel-frame .glow{position:absolute;inset:-20%;background:radial-gradient(circle at 30% 40%,rgba(216,183,121,.22),transparent 45%),radial-gradient(circle at 75% 70%,rgba(120,90,220,.18),transparent 45%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,-3%,0) scale(1.08)}}
+.reel-frame .play{position:absolute;inset:0;margin:auto;width:110px;height:110px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;transition:transform .6s var(--ease),background .6s;background:rgba(7,7,10,.35);backdrop-filter:blur(6px)}
+.reel-frame .play:hover{transform:scale(1.08);background:var(--gold)}
+.reel-frame .play svg{width:28px;fill:var(--gold);transition:fill .6s}
+.reel-frame .play:hover svg{fill:#07070a;margin-left:4px}
+.reel-caption{position:absolute;left:4vw;bottom:5vh;font-family:var(--serif);font-size:clamp(1.4rem,3vw,2.6rem);font-style:italic}
+.reel-count{position:absolute;right:4vw;top:6vh;font-size:.72rem;letter-spacing:.3em;color:var(--muted)}
+.reel-title{position:absolute;top:6vh;left:4vw}
+@media (max-width:760px){.reel{min-height:auto;padding:100px 0}.reel-sticky{position:relative;height:auto;padding:40px 0}.reel-frame{clip-path:none;aspect-ratio:9/16;max-height:80vh;margin:0 auto}}
+
+/* ---------- Work ---------- */
+.section{padding:140px 0;position:relative}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:56px}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.filter{padding:10px 18px;border:1px solid var(--line);border-radius:99px;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);transition:all .4s var(--ease)}
+.filter:hover{color:var(--ink);border-color:var(--ink)}
+.filter[aria-pressed="true"]{background:var(--ink);color:#07070a;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:28px}
+.card{grid-column:span 4;perspective:1200px;position:relative;transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.card.wide{grid-column:span 8}
+.card.hide{display:none}
+.card.enter{animation:enter .8s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+.card-inner{position:relative;transform-style:preserve-3d;transition:transform .5s var(--ease);border-radius:6px;overflow:hidden;background:var(--bg-2);border:1px solid var(--line);aspect-ratio:4/5;will-change:transform}
+.card.wide .card-inner{aspect-ratio:16/10}
+.card-art{position:absolute;inset:0;transform:translateZ(0);transition:transform .8s var(--ease)}
+.card-info{position:absolute;left:0;right:0;bottom:0;padding:28px;transform:translateZ(60px);background:linear-gradient(transparent,rgba(7,7,10,.92))}
+.card-info .cat{font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+.card-info h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,2.4vw,2.1rem);line-height:1.1;margin-top:6px}
+.card-glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,250,235,.22),transparent 45%);mix-blend-mode:soft-light;z-index:3}
+.card:hover .card-glare{opacity:1}
+.card:hover .card-art{transform:scale(1.06)}
+.card-inner:focus-visible{outline:1px solid var(--gold)}
+.art-a{background:radial-gradient(circle at 30% 30%,#d8b779 0,transparent 35%),linear-gradient(160deg,#2a2218,#08080b 70%)}
+.art-b{background:conic-gradient(from 200deg at 60% 40%,#1b1830,#4b3a86,#0a0a0f,#1b1830)}
+.art-c{background:repeating-linear-gradient(115deg,#111 0 24px,#1a1714 24px 26px),radial-gradient(circle at 70% 20%,rgba(216,183,121,.35),transparent 40%)}
+.art-d{background:linear-gradient(200deg,#0c1a1d,#0a0a0d 55%,#2b1c12)}
+.art-e{background:radial-gradient(ellipse at 50% 120%,#5a3b1f,transparent 60%),linear-gradient(#0a0a0d,#15131a)}
+.art-f{background:conic-gradient(from 90deg,#07070a,#3a2e1c,#07070a,#26204a,#07070a)}
+@media (max-width:980px){.card,.card.wide{grid-column:span 6}}
+@media (max-width:620px){.card,.card.wide{grid-column:span 12}}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;visibility:hidden;opacity:0;transition:opacity .5s var(--ease),visibility .5s}
+.modal.open{visibility:visible;opacity:1}
+.modal-bg{position:absolute;inset:0;background:rgba(3,3,5,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.modal-panel{position:relative;width:min(1000px,100%);max-height:90svh;overflow:auto;background:var(--bg-2);border:1px solid var(--line);border-radius:8px;transform:translateY(40px) scale(.97);transition:transform .7s var(--ease)}
+.modal.open .modal-panel{transform:none}
+.modal-media{aspect-ratio:16/9;position:relative}
+.modal-body{padding:34px 40px 44px;display:grid;grid-template-columns:1.4fr 1fr;gap:30px}
+.modal-body h3{font-family:var(--serif);font-weight:400;font-size:clamp(1.8rem,3.4vw,2.8rem);line-height:1.05}
+.modal-body p{color:var(--muted);margin-top:14px}
+.modal-meta{font-size:.82rem;color:var(--muted)}
+.modal-meta li{list-style:none;padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.modal-meta li b{font-weight:500;color:var(--ink)}
+.modal-close{position:absolute;top:14px;right:14px;z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(7,7,10,.6);font-size:1.2rem;transition:background .3s,color .3s}
+.modal-close:hover{background:var(--gold);color:#07070a}
+@media (max-width:760px){.modal-body{grid-template-columns:1fr;padding:26px}}
+
+/* ---------- Services ---------- */
+.services{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+.service{padding:48px 36px 52px 0;border-bottom:1px solid var(--line);position:relative;transition:padding .6s var(--ease)}
+.service+.service{padding-left:36px;border-left:1px solid var(--line)}
+.service:hover{padding-left:20px}
+.service .num{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:1.1rem}
+.service h3{font-family:var(--serif);font-weight:400;font-size:2rem;margin:14px 0 12px}
+.service p{color:var(--muted);font-size:.95rem}
+.service ul{margin-top:18px;list-style:none;display:grid;gap:8px;font-size:.85rem;color:var(--ink)}
+.service li::before{content:" ";color:var(--gold)}
+@media (max-width:900px){.services{grid-template-columns:1fr}.service+.service{padding-left:0;border-left:0}.service:hover{padding-left:0}}
+
+/* ---------- Testimonials ---------- */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.quote{padding:40px 36px;border:1px solid var(--line);border-radius:6px;background:linear-gradient(160deg,rgba(255,255,255,.035),transparent 60%);position:relative;transition:transform .6s var(--ease),border-color .6s}
+.quote:hover{transform:translateY(-6px);border-color:rgba(216,183,121,.45)}
+.quote::before{content:"\201C";font-family:var(--serif);font-size:5rem;line-height:.6;color:var(--gold);display:block;height:36px}
+.quote p{font-family:var(--serif);font-size:1.35rem;line-height:1.4;font-style:italic}
+.quote footer{margin-top:26px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.quote footer b{display:block;color:var(--ink);font-weight:500;letter-spacing:.06em;text-transform:none;font-size:.95rem}
+@media (max-width:900px){.quotes{grid-template-columns:1fr}}
+
+/* ---------- Contact ---------- */
+.contact{text-align:center;padding:200px 0 160px;position:relative;overflow:hidden}
+.contact .big{font-family:var(--serif);font-weight:300;font-size:clamp(3rem,10vw,9rem);line-height:.95;letter-spacing:-.02em}
+.contact .big em{color:var(--gold-2)}
+.contact p.lead{color:var(--muted);max-width:52ch;margin:26px auto 44px}
+.wa-pulse{position:relative}
+.wa-pulse::after{content:"";position:absolute;inset:-6px;border-radius:99px;border:1px solid var(--gold);opacity:0;animation:pulse 2.6s var(--ease) infinite;pointer-events:none}
+@keyframes pulse{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.25);opacity:0}}
+.contact-meta{margin-top:34px;font-size:.8rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.contact-meta a{color:var(--ink)}
+footer.site{border-top:1px solid var(--line);padding:30px 0;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+footer.site .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* ---------- Floating WhatsApp ---------- */
+.wa-float{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:99px;background:#0d0d12;border:1px solid var(--gold);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;transform:translateY(160%);transition:transform .8s var(--ease)}
+.wa-float.show{transform:none}
+.wa-float:hover{background:var(--gold);color:#07070a}
+@media (max-width:560px){.wa-float span{display:none}}
+
+/* ---------- Touch fallback ---------- */
+@media (hover:none){
+  .card-inner{transform:none!important}
+  .card-glare{display:none}
+  .btn:hover::before{transform:translateY(101%)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none;filter:none}
+  .hero-kinetic .ch{transform:none;opacity:1;filter:none}
+}
+</style>
+</head>
+<body>
+<div class="cursor" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;width:min(1200px,92vw)">
+    <a href="#top" class="logo" data-magnetic>Osama<span>.</span>A</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#reel" data-magnetic>Showreel</a>
+      <a href="#work" data-magnetic>Work</a>
+      <a href="#services" data-magnetic>Services</a>
+      <a href="#voices" data-magnetic>Voices</a>
+      <a href="https://wa.me/201025584543" target="_blank" rel="noopener" class="lang keep" data-magnetic>H'*3'(</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="wrap">
+      <p class="eyebrow reveal in" style="margin-bottom:28px">Motion Designer &amp; Video Editor</p>
+      <h1 class="hero-kinetic" id="kinetic" aria-label="Motion Story">
+        <span class="line" data-text="Motion">Motion</span>
+        <span class="line l2" data-text="&amp; Story">&amp; Story</span>
+      </h1>
+      <p class="hero-ar" lang="ar" dir="rtl">#H3'E) 9(/ 'DF'51  -1C) *5F9 'D-C'J)</p>
+      <div class="btn-row" style="margin-top:48px">
+        <a href="#work" class="btn ghost" data-magnetic>View Work</a>
+        <a href="https://wa.me/201025584543" target="_blank" rel="noopener" class="btn solid wa-pulse" data-magnetic>Start a Project</a>
+      </div>
+    </div>
+    <div class="hero-meta wrap">
+      <span>Cairo, Egypt</span>
+      <span class="scroll-cue">Scroll <i></i></span>
+      <span>Available for projects</span>
+    </div>
+  </section>
+
+  <!-- SHOWREEL -->
+  <section class="reel" id="reel" aria-label="Showreel">
+    <div class="reel-sticky">
+      <div class="reel-frame" id="reelFrame">
+        <div class="glow"></div>
+        <p class="eyebrow reel-title">Showreel</p>
+        <span class="reel-count">01 / 06</span>
+        <button class="play" aria-label="Play showreel" data-magnetic>
+          <svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+        </button>
+        <p class="reel-caption">Selected motion &amp; edits, 2019 to 2026</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Selected Work</p>
+          <h2 class="h2">Frames that <em>move</em></h2>
+        </div>
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button class="filter" aria-pressed="true" data-filter="all">All</button>
+          <button class="filter" aria-pressed="false" data-filter="motion">Motion Design</button>
+          <button class="filter" aria-pressed="false" data-filter="edit">Video Editing</button>
+          <button class="filter" aria-pressed="false" data-filter="brand">Brand Films</button>
+        </div>
+      </div>
+
+      <div class="grid" id="grid">
+        <article class="card wide reveal" data-cat="motion" data-id="0">
+          <div class="card-inner" tabindex="0" role="button" aria-label="Open project: Kinetic Title System">
+            <div class="card-art art-a"></div>
+            <div class="card-glare"></div>
+            <div class="card-info"><div class="cat">Motion Design</div><h3>Kinetic Title System</h3></div>
+          </div>
+        </article>
+        <article class="card reveal" data-cat="edit" data-id="1">
+          <div class="card-inner" tabindex="0" role="button" aria-label="Open project: Night Drive Cut">
+            <div class="card-art art-b"></div>
+            <div class="card-glare"></div>
+            <div class="card-info"><div class="cat">Video Editing</div><h3>Night Drive Cut</h3></div>
+          </div>
+        </article>
+        <article class="card reveal" data-cat="brand" data-id="2">
+          <div class="card-inner" tabindex="0" role="button" aria-label="Open project: Maison Brand Film">
+            <div class="card-art art-c"></div>
+            <div class="card-glare"></div>
+            <div class="card-info"><div class="cat">Brand Film</div><h3>Maison Brand Film</h3></div>
+          </div>
+        </article>
+        <article class="card reveal" data-cat="motion" data-id="3">
+          <div class="card-inner" tabindex="0" role="button" aria-label="Open project: Logo in Motion">
+            <div class="card-art art-d"></div>
+            <div class="card-glare"></div>
+            <div class="card-info"><div class="cat">Motion Design</div><h3>Logo in Motion</h3></div>
+          </div>
+        </article>
+        <article class="card reveal" data-cat="edit" data-id="4">
+          <div class="card-inner" tabindex="0" role="button" aria-label="Open project: Documentary Rhythm">
+            <div class="card-art art-e"></div>
+            <div class="card-glare"></div>
+            <div class="card-info"><div class="cat">Video Editing</div><h3>Documentary Rhythm</h3></div>
+          </div>
+        </article>
+        <article class="card wide reveal" data-cat="brand" data-id="5">
+          <div class="card-inner" tabindex="0" role="button" aria-label="Open project: Launch Teaser">
+            <div class="card-art art-f"></div>
+            <div class="card-glare"></div>
+            <div class="card-info"><div class="cat">Brand Film</div><h3>Launch Teaser</h3></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Services</p>
+          <h2 class="h2">What I <em>craft</em></h2>
+        </div>
+      </div>
+      <div class="services reveal">
+        <div class="service">
+          <span class="num">i.</span>
+          <h3>Motion Design</h3>
+          <p>Titles, explainers, logo animation and kinetic systems built to hold attention frame by frame.</p>
+          <ul><li>Kinetic typography</li><li>Logo animation</li><li>Explainer graphics</li></ul>
+        </div>
+        <div class="service">
+          <span class="num">ii.</span>
+          <h3>Video Editing</h3>
+          <p>Story-first cuts with rhythm, pacing and sound design that carry the emotion.</p>
+          <ul><li>Commercials and reels</li><li>Documentary edits</li><li>Colour and sound polish</li></ul>
+        </div>
+        <div class="service">
+          <span class="num">iii.</span>
+          <h3>Brand Films</h3>
+          <p>End-to-end cinematic brand stories, from concept and edit to motion-graphic finishing.</p>
+          <ul><li>Concept to delivery</li><li>Social cutdowns</li><li>Arabic and English versions</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" id="voices">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow">Testimonials</p>
+          <h2 class="h2">Kind <em>words</em></h2>
+        </div>
+      </div>
+      <div class="quotes">
+        <figure class="quote reveal">
+          <p>Osama turned our brief into a film that feels expensive. Every transition had intent.</p>
+          <footer><b>Client Name</b>Creative Director, Studio</footer>
+        </figure>
+        <figure class="quote reveal">
+          <p>Fast, precise and calm under deadline. The motion work elevated our whole campaign.</p>
+          <footer><b>Client Name</b>Head of Marketing, Brand</footer>
+        </figure>
+        <figure class="quote reveal">
+          <p>He understands rhythm better than most editors I have worked with. Highly recommended.</p>
+          <footer><b>Client Name</b>Producer, Production House</footer>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="wrap reveal">
+      <p class="eyebrow" style="margin-bottom:28px">Let's make something move</p>
+      <h2 class="big">Have a story<br><em>to tell?</em></h2>
+      <p class="lead">Send a brief on WhatsApp and I will reply with ideas, timing and a clear quote.</p>
+      <a href="https://wa.me/201025584543" target="_blank" rel="noopener" class="btn solid wa-pulse" data-magnetic>Chat on WhatsApp</a>
+      <p class="contact-meta">WhatsApp <a href="https://wa.me/201025584543">+20 102 558 4543</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>� 2026 Osama Abdelnasser</span>
+    <span>Motion Design � Video Editing</span>
+  </div>
+</footer>
+
+<a class="wa-float" id="waFloat" href="https://wa.me/201025584543" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8.9-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5 5 0 0 0 1.1 2.7 11.4 11.4 0 0 0 4.4 3.9c1.6.7 2.2.7 3 .6a2.5 2.5 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>
+  <span>Chat with me</span>
+</a>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-panel">
+    <button class="modal-close" data-close aria-label="Close">�</button>
+    <div class="modal-media card-art" id="mMedia"></div>
+    <div class="modal-body">
+      <div>
+        <p class="eyebrow" id="mCat"></p>
+        <h3 id="mTitle"></h3>
+        <p id="mDesc"></p>
+        <div class="btn-row" style="margin-top:28px">
+          <a href="https://wa.me/201025584543" target="_blank" rel="noopener" class="btn solid" data-magnetic>Discuss this style</a>
+        </div>
+      </div>
+      <ul class="modal-meta" id="mMeta"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const isTouch = !finePointer;
+
+  /* ---------- Spotlight + cursor (single rAF loop) ---------- */
+  const root = document.documentElement;
+  const cursor = document.querySelector('.cursor');
+  const dot = document.querySelector('.cursor-dot');
+  let tx = innerWidth / 2, ty = innerHeight * .3;   // target
+  let sx = tx, sy = ty;                             // spotlight (eased)
+  let cx = tx, cy = ty;                             // cursor ring (eased)
+  let dx = tx, dy = ty;                             // dot (direct)
+  let lastMove = 0;
+
+  const onMove = (x, y) => { tx = x; ty = y; lastMove = performance.now(); };
+  addEventListener('pointermove', e => onMove(e.clientX, e.clientY), { passive: true });
+  addEventListener('touchmove', e => { const t = e.touches[0]; if (t) onMove(t.clientX, t.clientY); }, { passive: true });
+
+  function frame() {
+    sx += (tx - sx) * .12; sy += (ty - sy) * .12;
+    root.style.setProperty('--sx', sx + 'px');
+    root.style.setProperty('--sy', sy + 'px');
+    if (finePointer) {
+      cx += (tx - cx) * .22; cy += (ty - cy) * .22;
+      dx = tx; dy = ty;
+      cursor.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+      dot.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+    }
+    requestAnimationFrame(frame);
+  }
+  if (!reduce) requestAnimationFrame(frame);
+  else root.style.setProperty('--sx', '50%');
+
+  if (finePointer) {
+    const hoverSel = 'a, button, .card-inner, [data-magnetic]';
+    document.addEventListener('pointerover', e => {
+      if (e.target.closest(hoverSel)) cursor.classList.add('hover');
+    });
+    document.addEventListener('pointerout', e => {
+      if (e.target.closest(hoverSel)) cursor.classList.remove('hover');
+    });
+  }
+
+  /* ---------- Magnetic buttons ---------- */
+  if (finePointer && !reduce) {
+    document.querySelectorAll('[data-magnetic]').forEach(el => {
+      let raf = 0, px = 0, py = 0;
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        px = (e.clientX - (r.left + r.width / 2)) * .3;
+        py = (e.clientY - (r.top + r.height / 2)) * .3;
+        if (!raf) raf = requestAnimationFrame(() => { el.style.transform = `translate3d(${px}px,${py}px,0)`; raf = 0; });
+      });
+      el.addEventListener('pointerleave', () => {
+        el.style.transition = 'transform .6s cubic-bezier(.2,.7,.1,1)';
+        el.style.transform = 'translate3d(0,0,0)';
+        setTimeout(() => el.style.transition = '', 600);
+      });
+    });
+  }
+
+  /* ---------- Kinetic hero: split letters ---------- */
+  const kinetic = document.getElementById('kinetic');
+  const hero = document.getElementById('hero');
+  kinetic.querySelectorAll('.line').forEach((line, li) => {
+    const text = line.dataset.text;
+    line.textContent = '';
+    [...text].forEach((ch, i) => {
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch === ' ' ? '\u00A0' : ch;
+      s.style.transitionDelay = (li * .18 + i * .035) + 's';
+      line.appendChild(s);
+    });
+  });
+  requestAnimationFrame(() => setTimeout(() => {
+    kinetic.classList.add('ready'); hero.classList.add('ready');
+  }, 120));
+
+  // letters react to pointer proximity (weight/italic lift)
+  if (finePointer && !reduce) {
+    kinetic.addEventListener('pointermove', e => {
+      kinetic.querySelectorAll('.ch').forEach(ch => {
+        const r = ch.getBoundingClientRect();
+        const d = Math.abs(e.clientX - (r.left + r.width / 2));
+        const k = Math.max(0, 1 - d / 220);
+        ch.style.transform = `translateY(${-k * 14}px) rotate(${k * -3}deg)`;
+        ch.style.color = k > .5 ? 'var(--gold-2)' : '';
+      });
+    });
+    kinetic.addEventListener('pointerleave', () => kinetic.querySelectorAll('.ch').forEach(ch => {
+      ch.style.transform = ''; ch.style.color = '';
+    }));
+  }
+
+  /* ---------- Scroll: nav, WA float, showreel expansion, reveals ---------- */
+  const nav = document.getElementById('nav');
+  const waFloat = document.getElementById('waFloat');
+  const reel = document.getElementById('reel');
+  const reelFrame = document.getElementById('reelFrame');
+  let ticking = false;
+
+  function onScroll() {
+    const y = scrollY;
+    nav.classList.toggle('scrolled', y > 40);
+    waFloat.classList.toggle('show', y > innerHeight * .8);
+
+    // expanding showreel: frame opens from a window to full bleed
+    if (!reduce && innerWidth > 760) {
+      const r = reel.getBoundingClientRect();
+      const total = reel.offsetHeight - innerHeight;
+      const p = Math.min(1, Math.max(0, -r.top / total));
+      const e = p * p * (3 - 2 * p); // smoothstep
+      const inset = 22 * (1 - e);
+      const vInset = 18 * (1 - e);
+      reelFrame.style.clipPath = `inset(${vInset}% ${inset}% ${vInset}% ${inset}% round ${6 * (1 - e) + 0}px)`;
+      reelFrame.style.transform = `scale(${1 + e * .02})`;
+    }
+    ticking = false;
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: .15, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* ---------- Filter grid ---------- */
+  const filters = document.querySelectorAll('.filter');
+  const cards = document.querySelectorAll('.card');
+  filters.forEach(btn => btn.addEventListener('click', () => {
+    const f = btn.dataset.filter;
+    filters.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    cards.forEach(c => {
+      const show = f === 'all' || c.dataset.cat === f;
+      c.classList.toggle('hide', !show);
+      if (show) { c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter'); }
+    });
+  }));
+
+  /* ---------- 3D tilt + specular glare ---------- */
+  const MAX = 9;
+  cards.forEach(card => {
+    const inner = card.querySelector('.card-inner');
+    const glare = card.querySelector('.card-glare');
+    let raf = 0, e = null;
+
+    const apply = () => {
+      raf = 0;
+      const r = inner.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (py - .5) * -2 * MAX;
+      const ry = (px - .5) * 2 * MAX;
+      inner.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      glare.style.setProperty('--mx', (px * 100) + '%');
+      glare.style.setProperty('--my', (py * 100) + '%');
+    };
+
+    if (finePointer && !reduce) {
+      card.addEventListener('pointermove', ev => {
+        e = ev;
+        if (!raf) raf = requestAnimationFrame(apply);
+      });
+      card.addEventListener('pointerleave', () => {
+        inner.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+    }
+
+    const open = () => openModal(+card.dataset.id);
+    inner.addEventListener('click', open);
+    inner.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
+  });
+
+  /* ---------- Modal ---------- */
+  const PROJECTS = [
+    { title: 'Kinetic Title System', cat: 'Motion Design', art: 'art-a', desc: 'A modular title system for a documentary series. Type moves with the score, with weight and tracking shifts timed to each beat.', meta: [['Role', 'Motion Designer'], ['Software', 'After Effects, Cinema 4D'], ['Format', 'Titles, lower thirds'], ['Year', '2026']] },
+    { title: 'Night Drive Cut', cat: 'Video Editing', art: 'art-b', desc: 'A slow-burn edit for a short film. Pacing is built around silence, with sound design doing the heavy lifting between shots.', meta: [['Role', 'Editor, Colourist'], ['Software', 'Premiere Pro, DaVinci Resolve'], ['Format', 'Short film, 12 min'], ['Year', '2025']] },
+    { title: 'Maison Brand Film', cat: 'Brand Film', art: 'art-c', desc: 'A cinematic brand film in Arabic and English. Concept, edit and motion finishing delivered as one continuous piece.', meta: [['Role', 'Director of Edit, Motion'], ['Software', 'Premiere Pro, After Effects'], ['Format', 'Brand film, cutdowns'], ['Year', '2025']] },
+    { title: 'Logo in Motion', cat: 'Motion Design', art: 'art-d', desc: 'A logo reveal built from light leaks and typographic fragments that resolve into the final mark.', meta: [['Role', 'Motion Designer'], ['Software', 'After Effects'], ['Format', 'Logo animation'], ['Year', '2024']] },
+    { title: 'Documentary Rhythm', cat: 'Video Editing', art: 'art-e', desc: 'Editing for a documentary on craft. Interviews and b-roll cut to a rhythm that mirrors the process being described.', meta: [['Role', 'Editor'], ['Software', 'Premiere Pro'], ['Format', 'Documentary, 40 min'], ['Year', '2024']] },
+    { title: 'Launch Teaser', cat: 'Brand Film', art: 'art-f', desc: 'A 30 second teaser with a fast kinetic opening, built for vertical and widescreen cutdowns.', meta: [['Role', 'Editor, Motion'], ['Software', 'After Effects, Premiere Pro'], ['Format', 'Teaser, social cutdowns'], ['Year', '2026']] }
+  ];
+
+  const modal = document.getElementById('modal');
+  const mMedia = document.getElementById('mMedia');
+  const mTitle = document.getElementById('mTitle');
+  const mCat = document.getElementById('mCat');
+  const mDesc = document.getElementById('mDesc');
+  const mMeta = document.getElementById('mMeta');
+  let lastFocus = null;
+
+  function openModal(i) {
+    const p = PROJECTS[i]; if (!p) return;
+    lastFocus = document.activeElement;
+    mMedia.className = 'modal-media card-art ' + p.art;
+    mCat.textContent = p.cat;
+    mTitle.textContent = p.title;
+    mDesc.textContent = p.desc;
+    mMeta.innerHTML = p.meta.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('');
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.modal-close').focus();
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  }
+  modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+  /* ---------- Showreel play (opens reel-style preview) ---------- */
+  document.querySelector('.reel-frame .play').addEventListener('click', () => openModal(0));
+})();
+</script>
+</body>
+</html>
