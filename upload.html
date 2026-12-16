@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Upload - Osama Abdelnasser</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0b0f;color:#eee;margin:0;padding:24px;}
+main{max-width:720px;margin:0 auto;}
+h1{font-size:1.4rem;}
+.card{background:#16161d;border:1px solid #2a2a35;border-radius:10px;padding:16px;margin-bottom:16px;}
+label{display:block;margin:8px 0 4px;font-size:.9rem;}
+input,select,button{font:inherit;padding:8px;border-radius:6px;border:1px solid #3a3a48;background:#0f0f14;color:#eee;width:100%;box-sizing:border-box;}
+button{background:#4f46e5;border:none;cursor:pointer;margin-top:12px;}
+button:disabled{opacity:.5;cursor:not-allowed;}
+.msg{margin-top:10px;font-size:.9rem;white-space:pre-wrap;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+.grid a{font-size:.8rem;word-break:break-all;color:#a5b4fc;}
+</style>
+</head>
+<body>
+<main>
+<h1>Media Upload</h1>
+
+<section class="card" id="gate">
+  <label for="pass">Passphrase</label>
+  <input type="password" id="pass" autocomplete="current-password">
+  <button id="unlock">Unlock</button>
+  <div class="msg" id="gateMsg"></div>
+</section>
+
+<section class="card" id="panel" hidden>
+  <label for="bucket">Bucket</label>
+  <select id="bucket">
+    <option value="hub-videos">hub-videos</option>
+    <option value="hub-renders">hub-renders</option>
+    <option value="hub-assets">hub-assets</option>
+  </select>
+  <label for="kind">Type</label>
+  <select id="kind">
+    <option value="video">video</option>
+    <option value="render">render</option>
+    <option value="poster">poster</option>
+    <option value="image">image</option>
+    <option value="prototype">prototype</option>
+    <option value="other">other</option>
+  </select>
+  <label for="file">File (max 500 MB)</label>
+  <input type="file" id="file" accept="video/mp4,video/quicktime,video/webm,image/png,image/jpeg,image/webp,application/pdf">
+  <button id="upload">Upload</button>
+  <div class="msg" id="uploadMsg"></div>
+</section>
+
+<section class="card" id="recent" hidden>
+  <h2 style="font-size:1.1rem;">Recent uploads</h2>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = 'https://tgaihlxyyojmqyohbitx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_GiDDkvcaqZRBW2CQKAg_pw_eBWqyg1q';
+// SHA-256 hex of the passphrase. Replace with the hash of Osama's chosen passphrase.
+const PASS_HASH = '';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function unlock() {
+  if (!PASS_HASH) { $('gateMsg').textContent = 'Passphrase not configured yet.'; return; }
+  const h = await sha256Hex($('pass').value);
+  if (h !== PASS_HASH) { $('gateMsg').textContent = 'Incorrect passphrase.'; return; }
+  $('gate').hidden = true;
+  $('panel').hidden = false;
+  $('recent').hidden = false;
+  loadRecent();
+}
+
+function safeName(name) {
+  return name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+}
+
+async function upload() {
+  const file = $('file').files[0];
+  if (!file) { $('uploadMsg').textContent = 'Choose a file first.'; return; }
+  const bucket = $('bucket').value;
+  const kind = $('kind').value;
+  const path = `${Date.now()}-${safeName(file.name)}`;
+  $('upload').disabled = true;
+  $('uploadMsg').textContent = 'Uploading...';
+  const { error } = await sb.storage.from(bucket).upload(path, file, { contentType: file.type, upsert: false });
+  if (error) { $('uploadMsg').textContent = 'Upload failed: ' + error.message; $('upload').disabled = false; return; }
+  const { data } = sb.storage.from(bucket).getPublicUrl(path);
+  const { error: rowErr } = await sb.from('media_assets').insert({
+    kind, bucket, storage_path: path, public_url: data.publicUrl,
+    mime_type: file.type, size_bytes: file.size
+  });
+  $('upload').disabled = false;
+  if (rowErr) { $('uploadMsg').textContent = 'File uploaded but metadata failed: ' + rowErr.message + '\nURL: ' + data.publicUrl; }
+  else { $('uploadMsg').textContent = 'Uploaded.\n' + data.publicUrl; }
+  loadRecent();
+}
+
+async function loadRecent() {
+  const { data, error } = await sb.from('media_assets').select('public_url, kind, created_at').order('created_at', { ascending: false }).limit(24);
+  const grid = $('grid');
+  grid.innerHTML = '';
+  if (error) { grid.textContent = 'Could not load: ' + error.message; return; }
+  for (const row of data) {
+    const a = document.createElement('a');
+    a.href = row.public_url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = row.kind + ': ' + row.public_url.split('/').pop();
+    grid.appendChild(a);
+  }
+}
+
+$('unlock').addEventListener('click', unlock);
+$('upload').addEventListener('click', upload);
+</script>
+</body>
+</html>
