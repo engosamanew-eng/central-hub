@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فني - إيصال لا ينتهي | Fanni Infinite Receipt 60s player</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0b0b0b;--coral:#e44a3b;--beige:#f2e8d5;--paper:#f7f0df;--muted:#8a8478}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#151413;color:#f2e8d5;font-family:Cairo,Tajawal,system-ui,sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:24px;padding:16px}
+  #stageWrap{height:100%;aspect-ratio:9/16;max-width:100%;position:relative}
+  canvas{width:100%;height:auto;aspect-ratio:9/16;display:block;background:var(--ink);border-radius:10px;box-shadow:0 10px 40px #0008}
+  #panel{width:300px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  h1{font-size:18px;margin:0;font-weight:900}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#2a2622;color:#f2e8d5;border:1px solid #5a534a;border-radius:8px;padding:9px 14px;font:700 14px Cairo,Tajawal,sans-serif;cursor:pointer}
+  button.primary{background:var(--coral);border-color:var(--coral);color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  #timeline{position:relative;height:34px}
+  #scrub{width:100%;margin:0}
+  #marks{position:relative;height:16px;font-size:11px;color:var(--muted)}
+  #marks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  #readout{font-variant-numeric:tabular-nums;font-size:15px;direction:ltr;text-align:left}
+  #scene{font-size:14px;color:var(--beige);min-height:20px}
+  .note{font-size:12px;color:var(--muted);line-height:1.6}
+  .startBtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;padding:16px 26px;border-radius:999px;background:#e44a3b;border-color:#e44a3b;color:#fff;box-shadow:0 8px 30px #000a}
+  .startBtn.hide{display:none}
+  label{font-size:13px;display:flex;gap:6px;align-items:center}
+  @media (max-width:760px){#app{flex-direction:column;justify-content:flex-start}#stageWrap{height:auto;width:min(100%,60vh);aspect-ratio:9/16}#panel{width:100%;max-height:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stageWrap"><canvas id="c" width="1080" height="1920"></canvas><button id="start" class="startBtn">ابدأ العرض · Start</button></div>
+  <div id="panel">
+    <h1>فني - إيصال لا ينتهي</h1>
+    <div id="readout">00.00 / 60.00 s</div>
+    <div id="scene"></div>
+    <div class="row">
+      <button id="play" class="primary">Play</button>
+      <button id="restart">Restart</button>
+      <button id="rec">Record WebM/MP4</button>
+    </div>
+    <div>
+      <div id="timeline"><input id="scrub" type="range" min="0" max="60" step="0.01" value="0"></div>
+      <div id="marks"></div>
+    </div>
+    <label><input id="sfx" type="checkbox" checked> Sound effects</label>
+    <div class="note">Press Play to start with sound (browsers need a click before audio). Record WebM or MP4 plays the full 60 seconds from the start and downloads the file when it ends. Scrubbing or pausing while recording stops the recording.</div>
+  </div>
+</div>
+<script>
+(() => {
+"use strict";
+const W = 1080, H = 1920, FPS = 30, DUR = 60;
+const CLR = { ink:'#0b0b0b', coral:'#e44a3b', beige:'#f2e8d5', paper:'#f7f0df', shadow:'rgba(0,0,0,.35)' };
+const SCENES = [
+  { n:1, name:'الخطاف · Hook', t0:0, t1:6 },
+  { n:2, name:'التراكم · Accumulate', t0:6, t1:19 },
+  { n:3, name:'القرار · Decision', t0:19, t1:27 },
+  { n:4, name:'الحجز · Booking', t0:27, t1:42 },
+  { n:5, name:'الوصول والخاتمة · Arrival & CTA', t0:42, t1:60 }
+];
+const MARKS = [0, 6, 19, 27, 42, 60];
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+// portable rounded rectangle (ctx.roundRect is missing in older mobile and in-app webviews)
+function rr(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// seeded random for repeatable paper and tears
+let seed = 2026;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOut = x => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const fade = (t, a, b, f = .4) => clamp((t - a) / f) * clamp((b - t) / f);
+
+// --- procedural paper texture (crumpled grain), built once ---
+const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
+(function buildPaper(){
+  const p = paper.getContext('2d');
+  const img = p.createImageData(W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4){
+    const n = (rnd() - .5) * 26;
+    d[i] = 242 + n; d[i+1] = 232 + n; d[i+2] = 213 + n; d[i+3] = 255;
+  }
+  p.putImageData(img, 0, 0);
+  // crumpled creases
+  p.globalAlpha = .07;
+  for (let k = 0; k < 90; k++){
+    p.strokeStyle = rnd() > .5 ? '#fff' : '#6b5b3e';
+    p.lineWidth = 1 + rnd() * 3;
+    p.beginPath();
+    let x = rnd()*W, y = rnd()*H; p.moveTo(x, y);
+    for (let s = 0; s < 6; s++){ x += (rnd()-.5)*220; y += (rnd()-.5)*220; p.lineTo(x, y); }
+    p.stroke();
+  }
+  p.globalAlpha = 1;
+})();
+
+// --- torn edge: jagged polyline, reused for the tear reveal ---
+function tornPath(x0, x1, y, amp, steps, seedOffset){
+  const pts = []; let r = seedOffset;
+  const rn = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i <= steps; i++){
+    const x = x0 + (x1 - x0) * i / steps;
+    pts.push([x, y + (rn() - .5) * amp * (i % 2 ? 1 : .4)]);
+  }
+  return pts;
+}
+function strokePts(pts){ ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); }
+
+// --- paper card with torn top and bottom edges ---
+function paperCard(x, y, w, h, rot, sc, op, seedOff){
+  ctx.save();
+  ctx.globalAlpha = op;
+  ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.shadowColor = CLR.shadow; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
+  const top = tornPath(-w/2, w/2, -h/2, 26, 28, seedOff);
+  const bot = tornPath(w/2, -w/2, h/2, 26, 28, seedOff + 7);
+  ctx.beginPath();
+  top.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  bot.forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.closePath();
+  ctx.fillStyle = CLR.paper; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.clip();
+  ctx.drawImage(paper, -w/2 - 540, -h/2 - 960, W, H);
+  ctx.restore();
+}
+
+// --- receipt text: stamp-style Arabic with ink jitter ---
+function inkText(txt, x, y, size, color, alpha, font = 'Cairo', weight = 900){
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha);
+  ctx.font = `${weight} ${size}px ${font}, Tajawal, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(txt, x, y);
+  ctx.restore();
+}
+
+// --- faucet: dark pipe, spout and handle, drawn with paths ---
+function faucet(t){
+  ctx.save();
+  ctx.fillStyle = '#1d1b19';
+  ctx.beginPath(); rr(W/2 - 40, 60, 80, 170, 18); ctx.fill();
+  ctx.beginPath(); rr(W/2 - 150, 120, 110, 36, 14); ctx.fill();   // handle
+  ctx.beginPath(); ctx.moveTo(W/2 - 40, 230); ctx.quadraticCurveTo(W/2 - 10, 300, W/2 + 6, 330); ctx.lineTo(W/2 + 26, 326);
+  ctx.quadraticCurveTo(W/2 + 10, 290, W/2 + 40, 228); ctx.closePath(); ctx.fill();   // spout
+  ctx.restore();
+}
+
+// --- wrench shape for scene 5 ---
+function wrench(x, y, rot, op){
+  ctx.save(); ctx.globalAlpha = op; ctx.translate(x, y); ctx.rotate(rot);
+  ctx.fillStyle = '#1d1b19';
+  ctx.beginPath(); rr(-14, -150, 28, 260, 10); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -150, 46, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = CLR.ink; ctx.beginPath(); ctx.arc(0, -150, 22, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+// --- main frame: pure function of t, so scrubbing and recording match ---
+function render(t){
+  t = clamp(t, 0, DUR);
+  ctx.fillStyle = CLR.ink; ctx.fillRect(0, 0, W, H);
+
+  // ---- Scene 1: faucet leaks a receipt strip (0 to 6) ----
+  if (t < 6.5){
+    faucet(t);
+    const dripT = t < 52 ? (t % 1.2) / 1.2 : 0;
+    ctx.fillStyle = CLR.coral; ctx.globalAlpha = fade(t, 0, 6, .3) * .9;
+    ctx.beginPath(); ctx.arc(W/2 + 26, 340 + dripT * 120, 6, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    const s = seg(t, .4, 2.5);
+    const sy = 400 + easeOut(s) * 900 + easeInOut(seg(t, 2.5, 6)) * 500;
+    paperCard(W/2, sy, 420, 880, Math.sin(t*.8)*.02, 1, fade(t, .2, 6.3, .3), 11);
+    inkText('بكرة', W/2, 1480 - 60, 170, CLR.coral, fade(t, .4, 6, .5), 'Cairo', 900);
+    inkText('قال: بكرة. قصاصة الورق تبدأ من فم الحنفية.', W/2, 1640, 36, CLR.beige, fade(t, 1.2, 6, .4), 'Tajawal', 400);
+    inkText('ورقة بدل قطرة', W/2, 260, 86, CLR.beige, fade(t, .3, 6, .3), 'Cairo', 900);
+  }
+
+  // ---- Scene 2: receipt folds accumulate (6 to 19) ----
+  if (t >= 5.9 && t < 19.5){
+    inkText('التأجيل يقوم نفسه', W/2, 200, 82, CLR.beige, fade(t, 6, 19, .4), 'Cairo', 900);
+    for (let f = 0; f < 6; f++){
+      const ts = 6 + f * 2.1;
+      if (t < ts) continue;
+      const k = easeOut(seg(t, ts, ts + .8));
+      const y = 600 + f * 150 + (1 - k) * 700;
+      paperCard(W/2 + (f % 2 ? 18 : -18), y, 640, 180, (f % 2 ? .02 : -.015) * k, 1, fade(t, ts, 19.5, .25) * 1, 40 + f);
+    }
+    inkText('بكرة', W/2, 1450, 170, CLR.coral, fade(t, 6.2, 9.5, .3) + fade(t, 8.2, 11.5, .3) * 0 , 'Cairo', 900);
+    inkText('بكرة', W/2, 1550, 170, CLR.coral, fade(t, 8.2, 11.5, .3), 'Cairo', 900);
+    inkText('بكرة', W/2, 1650, 170, CLR.coral, fade(t, 10.2, 13.5, .3), 'Cairo', 900);
+    inkText('ومفيش حد جه.', W/2, 1300, 90, CLR.beige, fade(t, 13.5, 19, .4), 'Cairo', 900);
+    // cost: old figure swaps to new figure with a register tick at 17
+    inkText('الحساب بكرة', W/2, 1400 + 260, 56, CLR.beige, fade(t, 15, 19, .4), 'Tajawal', 700);
+    if (t < 17) inkText('1,397', W/2, 1590 + 200, 220, CLR.coral, fade(t, 15, 17, .2), 'Tajawal', 900);
+    if (t >= 17) inkText('1,479', W/2, 1590 + 200, 220, CLR.coral, fade(t, 17, 19.5, .2), 'Tajawal', 900);
+    inkText('جنيه / شهر', W/2, 1790, 56, CLR.beige, fade(t, 15, 19, .4), 'Tajawal', 700);
+  }
+
+  // ---- Scene 3: black cut, tension, tear at 27 (19 to 27) ----
+  if (t >= 18.9 && t < 27.5){
+    const dark = fade(t, 18.9, 27.5, .3);
+    ctx.globalAlpha = dark; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+    inkText('القطع يغير الإحساس', W/2, 760, 74, CLR.beige, fade(t, 19.2, 22, .4), 'Cairo', 900);
+    inkText('ومفيش حد جه.', W/2, 900, 56, CLR.beige, fade(t, 19.4, 22, .4), 'Tajawal', 400);
+    inkText('التلت الربع', W/2, 1040, 120, CLR.coral, fade(t, 21, 25, .4), 'Cairo', 900);
+    inkText('خلاص.', W/2, 1200, 210, CLR.paper, fade(t, 25, 27.5, .2), 'Cairo', 900);
+  }
+
+  // ---- Scene 4: torn halves, then booking card (27 to 42) ----
+  if (t >= 26.9 && t < 42.5){
+    if (t < 28.5){
+      const k = easeOut(seg(t, 27, 28.5));
+      const hl = [[0, 0], [W/2 - 40 - k*160, 0], [W/2 - 40 - k*160, H]];
+      paperCard(W/4 - k*80, H/2, W/2, H, -.03*k, 1, 1 - seg(t, 27.8, 28.5), 3);
+      paperCard(W*.75 + k*80, H/2, W/2, H, .03*k, 1, 1 - seg(t, 27.8, 28.5), 5);
+    }
+    const bk = easeOut(seg(t, 27.8, 29));
+    if (t >= 27.8){
+      ctx.save(); ctx.globalAlpha = bk;
+      ctx.restore();
+      paperCard(W/2, 960, 880, 1200, 0, .9 + .1*bk, bk, 9);
+      inkText('حجز خدمة', W/2, 620, 90, CLR.ink, fade(t, 28.5, 42.5, .3), 'Cairo', 900);
+      inkText('سباك', W/2, 740, 80, CLR.coral, fade(t, 28.8, 42.5, .3), 'Cairo', 900);
+      inkText('النهارده 4:00 م', W/2, 840, 70, CLR.ink, fade(t, 29, 42.5, .3), 'Cairo', 900);
+      inkText('المعادي · شقة 12', W/2, 930, 56, CLR.ink, fade(t, 29.2, 42.5, .3), 'Tajawal', 400);
+      inkText('250 جنيه', W/2, 1040, 90, CLR.coral, fade(t, 29.4, 42.5, .3), 'Cairo', 900);
+      inkText('أحمد فتحي 4.9 · 12 دقيقة', W/2, 1130, 52, CLR.ink, fade(t, 29.6, 42.5, .3), 'Tajawal', 400);
+      inkText('أوقات 6:00 / 4:00 / 2:00', W/2, 1210, 44, CLR.ink, fade(t, 30, 42.5, .3), 'Tajawal', 400);
+      inkText('الدفع كاش للمعلم بعد الإصلاح', W/2, 1280, 44, CLR.ink, fade(t, 30.4, 42.5, .3), 'Tajawal', 400);
+      const btnOp = fade(t, 31, 42.5, .3);
+      if (btnOp > 0){
+        ctx.save(); ctx.globalAlpha = btnOp; ctx.fillStyle = CLR.coral;
+        ctx.beginPath(); rr(W/2 - 280, 1400, 560, 130, 26); ctx.fill(); ctx.restore();
+        inkText('أكد الحجز', W/2, 1465, 70, '#fff', btnOp, 'Cairo', 900);
+      }
+    }
+  }
+
+  // ---- Scene 5: arrival, repair, close (42 to 60) ----
+  if (t >= 41.9){
+    inkText('5 دقيقة · وصل', W/2, 360, 96, CLR.beige, fade(t, 42.5, 52.5, .4), 'Cairo', 900);
+    // wrench turns 45 to 52
+    const wr = easeInOut(seg(t, 45, 52)) * Math.PI * 2;
+    if (t >= 44 && t < 53) wrench(W/2, 820, wr, fade(t, 44, 53, .3));
+    // drip stops at 52
+    if (t < 52) { ctx.fillStyle = CLR.coral; ctx.globalAlpha = .9 * fade(t, 42, 52, .5); ctx.beginPath(); ctx.arc(W/2 + 26, 1100 + ((t % 1.2)/1.2) * 40, 8, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; }
+    inkText('تم الإصلاح', W/2, 1280, 120, CLR.coral, fade(t, 52, 60, .4), 'Cairo', 900);
+    inkText('التسريب وقف خلاص', W/2, 1400, 100, CLR.beige, fade(t, 53, 60, .4), 'Cairo', 900);
+    inkText('فنى - الخدمة بتيجي في معادها.', W/2, 1640, 84, CLR.beige, fade(t, 56, 60, .5), 'Cairo', 900);
+  }
+
+  // subtle vignette and grain at the end for cinematic weight
+  const g = ctx.createRadialGradient(W/2, H/2, H*.35, W/2, H/2, H*.75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+// --- Web Audio SFX, scheduled from the current timeline position ---
+let ac = null, master = null, sfxOn = true, active = [], audioFailed = false;
+function audio(){
+  if (ac || audioFailed) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) { audioFailed = true; return; }
+    ac = new Ctx();
+    master = ac.createGain(); master.gain.value = .9;
+    master.connect(ac.destination);
+    if (ac.createMediaStreamDestination){ recTap = ac.createMediaStreamDestination(); master.connect(recTap); }
+  } catch (e) { audioFailed = true; ac = null; }
+}
+function resumeAudio(){ try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {} }
+let recTap = null;
+function noiseBuf(d){
+  const len = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, len, ac.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < len; i++) x[i] = Math.random() * 2 - 1;
+  return b;
+}
+function track(node){ active.push(node); node.onended = () => { active = active.filter(n => n !== node); }; }
+function tearSfx(at){   // paper tear at 27 s: noise through a moving bandpass
+  const n = ac.createBufferSource(); n.buffer = noiseBuf(.9);
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+  bp.frequency.setValueAtTime(900, at); bp.frequency.exponentialRampToValueAtTime(4200, at + .8);
+  const g = ac.createGain(); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.55, at + .08); g.gain.exponentialRampToValueAtTime(.001, at + .9);
+  n.connect(bp).connect(g).connect(master); n.start(at); n.stop(at + .95); track(n);
+}
+function registerTick(at){   // cash register tick at 17 s and 31 s
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square';
+  o.frequency.setValueAtTime(2400, at); o.frequency.exponentialRampToValueAtTime(900, at + .05);
+  g.gain.setValueAtTime(.18, at); g.gain.exponentialRampToValueAtTime(.001, at + .08);
+  o.connect(g).connect(master); o.start(at); o.stop(at + .1); track(o);
+  const n = ac.createBufferSource(); n.buffer = noiseBuf(.04);
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000;
+  const gg = ac.createGain(); gg.gain.value = .25; n.connect(hp).connect(gg).connect(master); n.start(at); track(n);
+}
+function dripSfx(at){
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(1400, at); o.frequency.exponentialRampToValueAtTime(520, at + .12);
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.22, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + .16);
+  o.connect(g).connect(master); o.start(at); o.stop(at + .18); track(o);
+}
+function subSfx(at){  // sub-bass swell into the tear
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(70, at); o.frequency.exponentialRampToValueAtTime(40, at + 1.2);
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.35, at + .4); g.gain.exponentialRampToValueAtTime(.0001, at + 1.4);
+  o.connect(g).connect(master); o.start(at); o.stop(at + 1.5); track(o);
+}
+// schedule all SFX from timeline position t0 (drips stop at 52 s)
+function scheduleSfx(t0){
+  stopSfx();
+  if (!sfxOn || !ac) return;
+  try { scheduleSfxInner(t0); } catch (e) { /* audio problems never stop the picture */ }
+}
+function scheduleSfxInner(t0){
+  const at = t => ac.currentTime + (t - t0);
+  for (let t = Math.ceil(t0*1.0); t < 52; t += 1.2){ if (t >= t0) dripSfx(at(t)); }
+  for (const tt of [17, 31]) if (tt >= t0) registerTick(at(tt));
+  if (26 >= t0) subSfx(at(26));
+  if (27 >= t0) tearSfx(at(27));
+}
+function stopSfx(){ for (const n of active){ try { n.stop(); } catch(e){} } active = []; }
+
+// --- transport ---
+let playing = false, tPos = 0, startAt = 0;     // startAt = ctx time (or perf time) matching tPos
+let rafId = 0, lastPerf = 0;
+function setTime(t){ tPos = clamp(t, 0, DUR); $('scrub').value = tPos; render(tPos); updateUI(); }
+function updateUI(){
+  $('readout').textContent = tPos.toFixed(2).padStart(5, '0') + ' / 60.00 s';
+  const s = SCENES.find(sc => tPos >= sc.t0 && tPos < sc.t1) || SCENES[SCENES.length - 1];
+  $('scene').textContent = 'المشهد ' + s.n + ' · ' + s.name;
+  $('play').textContent = playing ? 'Pause' : 'Play';
+}
+function loop(now){
+  if (playing){
+    const dt = (now - lastPerf) / 1000;
+    tPos += dt;
+    if (tPos >= DUR){ tPos = DUR; playing = false; stopSfx(); }
+  }
+  lastPerf = now;
+  try { render(tPos); } catch (e) { showError(e); }
+  $('scrub').value = tPos; updateUI();
+  rafId = requestAnimationFrame(loop);
+}
+function play(){
+  if (playing) return;
+  audio(); resumeAudio();
+  if (tPos >= DUR) tPos = 0;
+  playing = true; lastPerf = performance.now();
+  scheduleSfx(tPos);
+}
+function pause(){ if (!playing) return; playing = false; stopSfx(); stopRecordingIfActive(); }
+$('play').onclick = () => playing ? pause() : play();
+$('start').onclick = () => { $('start').classList.add('hide'); play(); };
+$('restart').onclick = () => { stopRecordingIfActive(); pause(); setTime(0); };
+$('scrub').oninput = e => { stopRecordingIfActive(); const was = playing; pause(); setTime(+e.target.value); if (was) play(); };
+if (!window.MediaRecorder || !(HTMLCanvasElement.prototype.captureStream)) $('rec').style.display = 'none';
+$('sfx').onchange = e => { sfxOn = e.target.checked; if (!sfxOn) stopSfx(); };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+  if (e.code === 'Space'){ e.preventDefault(); $('play').click(); }
+  if (e.code === 'ArrowRight') setTime(tPos + 1);
+  if (e.code === 'ArrowLeft') setTime(tPos - 1);
+});
+
+// --- scene markers under the scrub bar ---
+(function marks(){
+  const m = $('marks');
+  for (const s of MARKS){
+    const el = document.createElement('span');
+    el.textContent = s + 's';
+    el.style.left = (s / DUR * 100) + '%';
+    m.appendChild(el);
+  }
+})();
+
+// --- recording: canvas.captureStream + MediaRecorder, full 60 s from the start ---
+let recorder = null, chunks = [], recStop = 0;
+function stopRecordingIfActive(){ if (recorder && recorder.state === 'recording'){ clearTimeout(recStop); recorder.stop(); } }
+$('rec').onclick = () => {
+  if (recorder && recorder.state === 'recording'){ stopRecordingIfActive(); return; }
+  if (!window.MediaRecorder){ alert('This browser cannot record. Use Chrome or Edge.'); return; }
+  audio(); resumeAudio();
+  if (!recTap){ alert('Recording needs audio support. Use Chrome or Edge.'); return; }
+  const mime = ['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']
+    .find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const stream = new MediaStream([...cv.captureStream(FPS).getVideoTracks(), ...recTap.stream.getAudioTracks()]);
+  recorder = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: 12000000 });
+  chunks = [];
+  recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const type = recorder.mimeType || 'video/webm';
+    const ext = type.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'fanni_infinite_receipt_60s.' + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    $('rec').textContent = 'Record WebM/MP4';
+  };
+  // restart from 0 and play the full 60 s so the file matches the timeline
+  pause(); setTime(0);
+  recorder.start(250);
+  $('rec').textContent = 'Stop recording';
+  play();
+  recStop = setTimeout(() => stopRecordingIfActive(), (DUR + .6) * 1000);
+};
+
+// expose for automated checks
+window.FANNI = { render, DUR, setTime, get t(){ return tPos; }, get playing(){ return playing; } };
+
+function showError(e){
+  const el = $('scene'); if (el) el.textContent = 'Player error: ' + (e && e.message ? e.message : e);
+  console.error(e);
+}
+try { setTime(0); } catch (e) { showError(e); }
+rafId = requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
