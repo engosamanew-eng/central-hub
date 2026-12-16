@@ -63,8 +63,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = 'https://tgaihlxyyojmqyohbitx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_GiDDkvcaqZRBW2CQKAg_pw_eBWqyg1q';
-// SHA-256 hex of the passphrase. Replace with the hash of Osama's chosen passphrase.
-const PASS_HASH = '';
+// SHA-256 hex of the upload passphrase.
+const PASS_HASH = '909e1aa7a361d33091c25f654443a014915224c12097b987400f80c2fe18c276';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
