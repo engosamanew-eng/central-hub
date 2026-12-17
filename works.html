@@ -47,7 +47,19 @@
   footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   footer a{color:var(--soft);border-bottom:1px solid var(--line)}
   footer a:hover{color:var(--emerald);border-color:var(--emerald)}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+    .feat{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:40px;align-items:center;margin:40px 0 10px;padding:34px;border:1px solid rgba(201,162,74,.35);border-radius:24px;background:radial-gradient(600px 300px at 0% 0%,rgba(0,233,154,.12),transparent 60%),linear-gradient(170deg,rgba(6,61,45,.4),rgba(3,5,4,.95))}
+  .feat .phone{aspect-ratio:9/16;border-radius:18px;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,rgba(0,233,154,.25),transparent 60%),var(--obs);display:grid;place-items:center}
+  .feat .phone b{font-size:2.2rem;font-weight:900;color:var(--emerald)}
+  .feat .kick2{color:var(--gold);letter-spacing:.28em;text-transform:uppercase;font-size:.72rem}
+  .feat h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:700;line-height:1.05;margin:12px 0 14px;letter-spacing:-.02em}
+  .feat p{color:var(--mut);max-width:56ch}
+  .feat .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .feat .btn{padding:13px 24px;border-radius:99px;font-weight:700;font-size:.92rem;border:1px solid var(--emerald);transition:all .25s}
+  .feat .btn.solid{background:var(--emerald);color:var(--obs)}
+  .feat .btn.ghost{color:var(--soft);border-color:var(--line)}
+  .feat .btn:hover{transform:translateY(-2px)}
+  @media (max-width:760px){.feat{grid-template-columns:1fr;padding:22px}.feat .phone{width:min(70vw,260px);margin:0 auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -63,6 +75,18 @@
 </header>
 
 <main class="wrap">
+  <section class="feat" aria-label="Featured promo">
+    <div class="phone"><b>أسامة</b></div>
+    <div>
+      <p class="kick2">Featured · Kinetic Promo · 18 s</p>
+      <h2>الفيديو بتاعك ممل؟</h2>
+      <p>A 9:16 kinetic promo: cut, rhythm, cinematic grade and sound design, all in one 18-second piece. Scene by scene, with a scrubbable timeline and the After Effects build.</p>
+      <div class="btns">
+        <a class="btn solid" href="promo_kinetic/osama_promo_showcase.html">Watch the promo →</a>
+        <a class="btn ghost" href="promo_kinetic/osama_promo_kinetic.jsx">After Effects build</a>
+      </div>
+    </div>
+  </section>
   <div class="filters" role="group" aria-label="Filter works">
     <button type="button" aria-pressed="true" data-f="all">All</button>
     <button type="button" aria-pressed="false" data-f="motion">Motion</button>
@@ -71,6 +95,14 @@
   </div>
 
   <div class="grid" id="grid">
+    <a class="card" data-cat="motion" href="promo_kinetic/osama_promo_showcase.html">
+      <div class="thumb"><span class="tag">Promo · 18s</span><div class="orb"></div></div>
+      <div class="body">
+        <h2>Kinetic Promo · Osama</h2>
+        <p>Arabic kinetic typography, glitch slices, speed-synced sound and a closing call to action.</p>
+        <div class="cta"><span>Open player</span><span>→</span></div>
+      </div>
+    </a>
     <a class="card" data-cat="motion commercial" href="scale_paradox/scale_paradox_player.html">
       <div class="thumb"><span class="tag">Motion · 40s</span><div class="orb"></div></div>
       <div class="body">
