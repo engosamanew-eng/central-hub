@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creation | CapCut Storyboard | Osama Abdelnasser</title>
+<style>
+  :root{--ground:#0E120F;--night:#1C211C;--sage:#7D8F7A;--gold:#B39A6A;--bone:#E9E4D8;--apricot:#D9A980;--plum:#6E5F7E;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ground);color:var(--bone);font-family:"Helvetica Neue",Arial,sans-serif;line-height:1.6;min-height:100vh}
+  .wrap{width:min(1180px,92vw);margin:0 auto}
+  header{padding:48px 0 24px;border-bottom:1px solid #222a22}
+  .kick{color:var(--gold);letter-spacing:.3em;text-transform:uppercase;font-size:.72rem}
+  h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:600;margin-top:10px;letter-spacing:-.01em}
+  .sub{color:#b8b4a8;max-width:62ch;margin-top:12px}
+  .player{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:40px;padding:40px 0;align-items:start}
+  @media(max-width:820px){.player{grid-template-columns:1fr}}
+  .screen{aspect-ratio:9/16;background:var(--night);border:1px solid #2a332a;border-radius:18px;position:relative;overflow:hidden;box-shadow:0 30px 70px -30px #000}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px;opacity:0;transition:opacity .8s ease;background:radial-gradient(circle at 50% 40%,rgba(125,143,122,.14),transparent 60%),var(--night)}
+  .scene.on{opacity:1}
+  .scene .clock{width:120px;height:120px;border-radius:50%;border:1px solid var(--sage);position:relative;margin-bottom:24px}
+  .scene .clock::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:44px;background:var(--sage);transform-origin:bottom;transform:translate(-50%,-100%)}
+  .scene .ov{font-size:1.05rem;color:var(--bone);direction:rtl;min-height:2.6em}
+  .scene .tag{position:absolute;top:14px;left:14px;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .scene.sunrise{background:linear-gradient(180deg,var(--plum),var(--apricot) 90%,var(--gold))}
+  .scene.sunrise .ov{color:var(--ground)}
+  .fake-ui{width:82%;height:46%;border:1px solid #2f3a2f;border-radius:10px;background:#131813;padding:12px;font-size:.78rem;color:#9aa595;text-align:left;direction:ltr}
+  .fake-ui .tl{height:8px;background:#222a22;border-radius:4px;margin:14px 0;position:relative}
+  .fake-ui .tl i{position:absolute;top:-4px;width:2px;height:16px;background:var(--gold);left:0;transition:left .15s linear}
+  .fake-ui .bar{height:6px;background:#222a22;border-radius:3px;overflow:hidden}
+  .fake-ui .bar b{display:block;height:100%;width:0;background:var(--sage);transition:width .3s}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  button{background:transparent;color:var(--bone);border:1px solid #333d33;border-radius:99px;padding:9px 18px;font:inherit;font-size:.9rem;cursor:pointer}
+  button:hover{border-color:var(--sage)}
+  button.on{background:var(--sage);color:var(--ground);border-color:var(--sage);font-weight:600}
+  .readout{font-variant-numeric:tabular-nums;color:var(--gold);margin-left:auto}
+  .track{position:relative;height:18px;background:#1a211a;border-radius:9px;margin:10px 0 20px;cursor:pointer}
+  .track .seg{position:absolute;top:0;bottom:0;background:#2b352b;border-right:1px solid var(--ground)}
+  .track .seg.hl{background:#3a4a39}
+  .track .head{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--apricot)}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #222a22;vertical-align:top}
+  th{color:var(--gold);font-weight:600;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+  tr.row{cursor:pointer;transition:background .25s}
+  tr.row:hover{background:#151b15}
+  tr.row.on{background:#1d261d}
+  td.t{color:var(--sage);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0 40px}
+  .sw{border:1px solid #222a22;border-radius:12px;overflow:hidden;background:var(--night)}
+  .sw div{height:64px}
+  .sw p{padding:10px 12px;font-size:.82rem;color:#b8b4a8}
+  .sw p b{display:block;color:var(--bone);font-weight:600}
+  section{padding:30px 0 10px}
+  h2{font-size:1.2rem;font-weight:600;color:var(--bone);margin-bottom:14px}
+  .cues{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:60px}
+  .cue{border:1px solid #222a22;border-radius:12px;padding:14px 16px;background:#121712;font-size:.88rem;color:#b8b4a8}
+  .cue b{color:var(--bone);font-weight:600;display:block}
+  .cue span{color:var(--sage);font-size:.8rem;font-variant-numeric:tabular-nums}
+  footer{padding:30px 0 50px;color:#7c8478;font-size:.82rem;border-top:1px solid #222a22}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kick">Osama Abdelnasser · Motion &amp; Edit · CapCut Adaptation</p>
+    <h1>Creation</h1>
+    <p class="sub">A 43-second late-night edit, shot by shot. Scrub the timeline or press play to step through the storyboard, with on-screen beats, desk actions and sound cues.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="player">
+    <div>
+      <div class="screen" id="screen">
+        <div class="scene on" data-s="0"><div class="clock"></div><div class="ov">الساعة ٣ الفجر. كله نايم</div><span class="tag">01 · Hook</span></div>
+        <div class="scene" data-s="1"><div class="ov">وأنا مستني ١%</div><span class="tag">02 · Desk</span><div class="fake-ui" style="margin-top:20px">CapCut · Timeline<div class="tl"><i></i></div>Export</div></div>
+        <div class="scene" data-s="2"><div class="fake-ui">Export<div class="bar"><b id="expBar"></b></div></div><span class="tag">03 · Export</span></div>
+        <div class="scene" data-s="3"><div class="fake-ui" style="height:58%">Landscape clip · 0:30<div style="height:60%;margin-top:14px;background:linear-gradient(180deg,#26312a,#3f4a3d);border-radius:6px"></div></div><span class="tag">04 · Swipe</span></div>
+        <div class="scene" data-s="4"><div class="fake-ui" style="height:62%;direction:ltr"><div>أول نسخة <s>✕</s></div><div>تاني نسخة · مرفوض</div><div>فاينال</div><div>فاينال ٢</div><div>فاينال والله العظيم آخر مرة</div></div><span class="tag">05 · Versions</span></div>
+        <div class="scene" data-s="5"><div class="ov">وفي نص ده كله، تسأل نفسك: هو في حد هياخد باله أصلاً؟</div><span class="tag">06 · Reflection</span></div>
+        <div class="scene" data-s="6"><div class="fake-ui" style="height:56%">Phone · reels<div style="height:70%;margin-top:12px;background:#1f291f;border-radius:6px"></div></div><span class="tag">07 · Phone</span></div>
+        <div class="scene" data-s="7"><div class="ov">ده اتعمل إزاي؟</div><span class="tag">08 · Viewer</span></div>
+        <div class="scene sunrise" data-s="8"><div class="ov">Creation</div><span class="tag" style="color:var(--ground)">09 · Payoff</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="controls">
+        <button id="play" class="on">Play</button>
+        <button id="restart">Restart</button>
+        <button id="mute">Sound: Off</button>
+        <span class="readout" id="readout">00.0 / 43.0 s</span>
+      </div>
+      <div class="track" id="track" role="slider" aria-label="Timeline" tabindex="0"><div class="head" id="head"></div></div>
+
+      <table>
+        <thead><tr><th>Time</th><th>Shot</th><th>Physical / Screen</th><th>Camera</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <section>
+    <h2>Calm colour specification</h2>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <section>
+    <h2>Sound design cues</h2>
+    <div class="cues" id="cues"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Creation · CapCut adaptation · Osama Abdelnasser</div>
+</footer>
+
+<script>
+(() => {
+  const SHOTS = [
+    {s:0,t0:0,t1:2,label:'Hook: analog clock, 3:00',phys:'Physical: clock on wall',cam:'Static, push-in 2%'},
+    {s:1,t0:2,t1:5,label:'Polaroid drop, CapCut timeline',phys:'Physical: Polaroid. Screen: timeline',cam:'Handheld drift, rack focus'},
+    {s:2,t0:5,t1:8,label:'Export progress to 98%',phys:'Screen: export',cam:'Slow zoom on screen'},
+    {s:3,t0:8,t1:10,label:'Swipe up, landscape clip',phys:'Screen: landscape clip',cam:'Swipe transition'},
+    {s:4,t0:10,t1:22,label:'File list: versions rejected',phys:'Screen: file list',cam:'Slow vertical scroll'},
+    {s:5,t0:22,t1:26,label:'Reflection card over monitor glow',phys:'Physical: lamp, mug',cam:'Static hold'},
+    {s:6,t0:26,t1:33,label:'Phone beside coffee cup',phys:'Physical: phone, cup. Screen: reels',cam:'Pan across clip'},
+    {s:7,t0:33,t1:36,label:'Finger swipes back, bubble',phys:'Physical: finger',cam:'Macro close-up'},
+    {s:8,t0:36,t1:43,label:'Sunrise payoff, dissolve from clock',phys:'Screen: final render',cam:'Slow pull-back'}
+  ];
+  const DUR = 43;
+  const scenes = [...document.querySelectorAll('.scene')];
+  const rows = document.getElementById('rows');
+  const track = document.getElementById('track');
+  const head = document.getElementById('head');
+  const readout = document.getElementById('readout');
+  const playBtn = document.getElementById('play');
+  const muteBtn = document.getElementById('mute');
+  const expBar = document.getElementById('expBar');
+  const fmt = t => (t<10?'0':'')+t.toFixed(1);
+  let t = 0, playing = true, last = 0, sound = false, ac = null;
+
+  SHOTS.forEach((s, i) => {
+    const tr = document.createElement('tr'); tr.className = 'row'; tr.dataset.i = i;
+    tr.innerHTML = `<td class="t">${fmt(s.t0)}–${fmt(s.t1)}</td><td>${s.label}</td><td>${s.phys}</td><td>${s.cam}</td>`;
+    tr.onclick = () => seek(s.t0);
+    rows.appendChild(tr);
+    const seg = document.createElement('div'); seg.className = 'seg' + (i%2?'':' hl');
+    seg.style.left = (s.t0/DUR*100)+'%'; seg.style.width = ((s.t1-s.t0)/DUR*100)+'%';
+    track.insertBefore(seg, head);
+  });
+
+  const SW = [
+    ['#1C211C','Charcoal Moss','Room walls, desk shadow'],
+    ['#0E120F','Obsidian Green','Screen ground, letterbox'],
+    ['#7D8F7A','Sage Mist','Clock, UI highlights'],
+    ['#B39A6A','Dusty Gold','Overlays, sunrise seed'],
+    ['#E9E4D8','Bone','Text and screen content'],
+    ['#D9A980','Faded Apricot','Payoff only'],
+    ['#6E5F7E','Dusk Plum','Payoff sky gradient']
+  ];
+  document.getElementById('swatches').innerHTML = SW.map(([h,n,u]) =>
+    `<div class="sw"><div style="background:${h}"></div><p><b>${n}</b>${h} · ${u}</p></div>`).join('');
+
+  const CUES = [
+    ['Clock tick','0:00–0:02','Continues under shot 1'],
+    ['Room tone','0:00–0:43','Continuous bed, −40 dBFS'],
+    ['Polaroid drop','0:02','Single soft hit'],
+    ['Keystrokes','0:02, 0:05, 0:10–0:21','8 to 12 per beat, pitch varied 5%'],
+    ['Mouse click','0:05, 0:10–0:21','One per file row'],
+    ['Export whirr','0:05–0:07','Ramps to 98%'],
+    ['Swipe whoosh','0:08–0:10','Filtered noise, 300 ms'],
+    ['Lamp hum','0:22–0:25','60 Hz, −34 dBFS'],
+    ['Notification pop','0:33','2 kHz chime, single hit'],
+    ['Music bed','0:26–0:43','Minimal piano or pad, 70 BPM'],
+    ['Sunrise pad','0:36–0:43','Warm pad resolving to major']
+  ];
+  document.getElementById('cues').innerHTML = CUES.map(([n,t,d]) =>
+    `<div class="cue"><b>${n}</b><span>${t}</span><br>${d}</div>`).join('');
+
+  function beep(freq, dur, vol){
+    if (!sound) return;
+    try {
+      ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+dur);
+      o.start(); o.stop(ac.currentTime+dur+0.02);
+    } catch(e){}
+  }
+  let lastCue = -1;
+  const CUE_T = [0.0, 0.5, 2.0, 5.0, 8.0, 10.0, 13.0, 16.0, 19.0, 22.0, 26.0, 33.0, 36.0];
+  function cues(now){
+    CUE_T.forEach((c, k) => { if (now >= c && k > lastCue){ lastCue = k; beep(k===11?2000:(k===0?1000:700), 0.06, 0.04); } });
+  }
+
+  function seek(v){ t = Math.max(0, Math.min(DUR, v)); lastCue = -1; for (let k=0;k<CUE_T.length;k++) if (CUE_T[k] <= t) lastCue = k; render(); }
+  function render(){
+    const idx = SHOTS.findIndex(s => t >= s.t0 && t < s.t1);
+    const cur = idx < 0 ? SHOTS[SHOTS.length-1] : SHOTS[idx];
+    scenes.forEach(el => el.classList.toggle('on', +el.dataset.s === cur.s));
+    rows.querySelectorAll('tr').forEach((tr,i) => tr.classList.toggle('on', i === idx));
+    head.style.left = (t/DUR*100)+'%';
+    readout.textContent = fmt(t) + ' / ' + DUR.toFixed(1) + ' s';
+    const p = cur.s === 2 ? Math.min(1, (t - cur.t0) / (cur.t1 - cur.t0)) : 0;
+    expBar.style.width = (p*98) + '%';
+  }
+
+  function loop(now){
+    if (playing){
+      if (!last) last = now;
+      t += (now - last)/1000;
+      last = now;
+      if (t >= DUR){ t = 0; lastCue = -1; }
+      cues(t);
+    } else last = 0;
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; playBtn.classList.toggle('on', playing); if (playing){ last = 0; } };
+  document.getElementById('restart').onclick = () => { seek(0); };
+  muteBtn.onclick = () => { sound = !sound; muteBtn.textContent = 'Sound: ' + (sound ? 'On' : 'Off'); if (sound) { ac = ac || new (window.AudioContext||window.webkitAudioContext)(); ac.resume && ac.resume(); } };
+  track.addEventListener('click', e => { const r = track.getBoundingClientRect(); seek((e.clientX - r.left)/r.width*DUR); });
+  track.addEventListener('keydown', e => { if (e.key==='ArrowRight') seek(t+1); if (e.key==='ArrowLeft') seek(t-1); });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
